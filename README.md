@@ -18,3 +18,6 @@ A simple Flask web tool to scrape websites, save visible text to MongoDB, and di
 pip install -r requirements.txt
 python app.py
 
+## License
+
+This project is licensed under the MIT License. See the LICENSE file for details.

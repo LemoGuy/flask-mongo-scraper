@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Simple Flask Scraper</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">SS</div>
+            <div>
+                <h1>Simple Flask Scraper</h1>
+                <p class="lead">Paste a URL to fetch the page's visible text and save it to a file + SQLite.</p>
+            </div>
+        </header>
+
+
+        <div class="card">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flashes">
+                {% for category, msg in messages %}
+                <div class="flash {{ category }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <!-- Discover form (place above the scrape form) -->
+            <form class="discover-form" method="post" action="/discover"
+                style="margin-bottom:12px;display:flex;gap:10px">
+                <input type="url" name="discover_url" placeholder="https://example.com/page-to-discover" required
+                    style="flex:1;padding:10px;border-radius:8px">
+                <button type="submit">Discover links</button>
+            </form>
+
+            <form class="scrape-form" method="post" action="/scrape">
+                <input type="url" name="url" placeholder="https://example.com/page" required>
+                <button type="submit">Scrape</button>
+            </form>
+            <p class="muted">Note: this tool fetches the page as an HTTP client (no JS execution).</p>
+        </div>
+
+
+        <section>
+            <h2>Saved files</h2>
+            <div class="files">
+                {% for f in files %}
+                <article class="file card">
+                    <strong>{{ f.filename }}</strong>
+                    <div class="meta">{{ f.filesize }} bytes — {{ f.created_at }}<br>URL: <a href="{{ f.url }}"
+                            target="_blank">{{ f.url }}</a></div>
+                    <div class="actions">
+                        <a href="/view/{{ f.filename }}">View</a>
+                        <a href="/files/{{ f.filename }}">Download</a>
+                    </div>
+                </article>
+                {% else %}
+                <div class="file card">No saved files yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section style="margin-top:18px">
+            <h2>Discovered links</h2>
+            <div class="files">
+                {% for l in discovered %}
+                <article class="file card">
+                    <strong style="font-size:13px;word-wrap:break-word;overflow-wrap:anywhere">{{ l.url }}</strong>
+                    <div class="meta">Status: {{ l.status }} — discovered at {{ l.discovered_at }}</div>
+                    <div style="margin-top:8px">
+                        <form action="/enqueue/{{ l.id }}" method="post" style="display:inline">
+                            <button type="submit">Queue</button>
+                        </form>
+                        <form action="/scrape_discovered/{{ l.id }}" method="post" style="display:inline">
+                            <button type="submit">Scrape now</button>
+                        </form>
+                    </div>
+                </article>
+                {% else %}
+                <div class="file card">No discovered links yet.</div>
+                {% endfor %}
+            </div>
+
+            <form action="/scrape_queued" method="post" style="margin-top:8px">
+                <button type="submit">Scrape all queued links</button>
+            </form>
+        </section>
+
+
+
+        <footer>Tip: use the <code>_reset</code> route only in development to clear files.</footer>
+    </div>
+</body>
+
+</html>

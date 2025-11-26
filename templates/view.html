@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>View Scraped File</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <h1>{{ filename }}</h1>
+        </header>
+        <div class="card">
+            <pre>{{ content }}</pre>
+            <div class="actions">
+                <a class="btn" href="/files/{{ filename }}">Download</a>
+                <a class="link" href="/">Back</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

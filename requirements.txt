@@ -1,0 +1,7 @@
+Flask
+pymongo
+python-dotenv
+beautifulsoup4
+requests
+dnspython
+werkzeug
